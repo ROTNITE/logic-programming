@@ -1,6 +1,6 @@
 :- encoding(utf8).
+:- ensure_loaded(family).
 :- begin_tests(family).
-:- [family].
 
 % Уровень 1: базовые производные отношения
 

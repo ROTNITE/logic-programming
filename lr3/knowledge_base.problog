@@ -1,0 +1,60 @@
+% Лабораторная работа №3. Уровень 3.
+% Предметная область: диагностика автономного складского робота.
+% Файл содержит вероятностную модель причинно-следственных связей.
+% В реальных прогонах evidence(...) подставляется из конкретного сценария.
+
+0.15::fault(battery_degradation).
+0.14::fault(left_motor_jam).
+0.14::fault(right_motor_jam).
+0.13::fault(lidar_failure).
+0.14::fault(communication_fault).
+0.14::fault(cooling_failure).
+0.16::fault(localization_fault).
+
+% Наблюдаемые признаки при соответствующей неисправности.
+0.92::obs(battery_voltage_low) :- fault(battery_degradation).
+0.56::obs(battery_temp_high) :- fault(battery_degradation).
+0.77::obs(charging_current_zero) :- fault(battery_degradation).
+
+0.93::obs(motor_current_left_high) :- fault(left_motor_jam).
+0.89::obs(wheel_speed_left_zero) :- fault(left_motor_jam).
+0.62::obs(imu_vibration_high) :- fault(left_motor_jam).
+0.66::obs(odometry_drift_high) :- fault(left_motor_jam).
+
+0.93::obs(motor_current_right_high) :- fault(right_motor_jam).
+0.89::obs(wheel_speed_right_zero) :- fault(right_motor_jam).
+0.61::obs(imu_vibration_high) :- fault(right_motor_jam).
+0.66::obs(odometry_drift_high) :- fault(right_motor_jam).
+
+0.94::obs(lidar_dropout) :- fault(lidar_failure).
+0.87::obs(pointcloud_sparse) :- fault(lidar_failure).
+0.52::obs(odometry_drift_high) :- fault(lidar_failure).
+
+0.90::obs(packet_loss_high) :- fault(communication_fault).
+0.86::obs(latency_high) :- fault(communication_fault).
+0.41::obs(gps_signal_lost) :- fault(communication_fault).
+
+0.92::obs(cpu_temp_high) :- fault(cooling_failure).
+0.88::obs(fan_rpm_low) :- fault(cooling_failure).
+0.49::obs(battery_temp_high) :- fault(cooling_failure).
+
+0.92::obs(odometry_drift_high) :- fault(localization_fault).
+0.74::obs(gps_signal_lost) :- fault(localization_fault).
+0.35::obs(pointcloud_sparse) :- fault(localization_fault).
+
+% Отображение диагноза в управляющее действие.
+action(battery_degradation, stop_and_dock).
+action(left_motor_jam, inspect_left_motor).
+action(right_motor_jam, inspect_right_motor).
+action(lidar_failure, switch_to_backup_lidar).
+action(communication_fault, restart_radio_link).
+action(cooling_failure, enter_cooldown_mode).
+action(localization_fault, recalibrate_localization).
+
+diagnosis(Fault, Action) :- fault(Fault), action(Fault, Action).
+
+% Пример сценария (в production evidence генерируется отдельно).
+% evidence(obs(battery_voltage_low), true).
+% evidence(obs(charging_current_zero), true).
+% evidence(obs(cpu_temp_high), false).
+% query(diagnosis(Fault, Action)).
